@@ -15,8 +15,9 @@ I want to explain the hotbars first because they are simpler but they still prov
 #### Hotbar Base
 A Hotbar is a List of ItemStacks that is mapped to a list of Links (I'll explain this later).
 Practically every ItemStack (that is the object you see in the MC Hotbar) has a Link that represents the action to do once the player clicks. Aaand that's it. Here are some examples to see how this translates into code.
-
-    Hotbar hotbar = SimpleHotbar.of(HotbarLink.newLink(Link.consoleCommand("kick <player>"), GuiUtils.wool(DyeColor.BLUE, ChatColor.BLUE + "Kick")));
+```java
+Hotbar hotbar = SimpleHotbar.of(HotbarLink.newLink(Link.consoleCommand("kick <player>"), GuiUtils.wool(DyeColor.BLUE, ChatColor.BLUE + "Kick")));
+```
 
 This creates an Hotbar with a single item that is displayed as a Blue wool with "Kick" as the name.
 * SimpleHotbar is the default implementation of the Hotbar, you're higly suggested to use this.
@@ -28,8 +29,9 @@ This creates an Hotbar with a single item that is displayed as a Blue wool with 
 Notes: SimpleHotbar.of() takes an array of HotbarLinks, HotbarLink.newLink (that should be static-imported when possible) takes the Link before the ItemStack (later you'll se why)  
 
 #### Using Lambdas as Links
-
-    newLink(p -> p.sendMessage("pong"), wool(DyeColor.ORANGE, ChatColor.GOLD +"Ping"))
+```java
+newLink(p -> p.sendMessage("pong"), wool(DyeColor.ORANGE, ChatColor.GOLD +"Ping"))
+```
 
 Note: newLink and wool are static-imported
 
@@ -37,8 +39,9 @@ Note: newLink and wool are static-imported
 Ok, now you now how to create an Hotbar, but it's quite useless if you don't ever add it to a Player, right?
 
 To do this we use the HotbarManager! particularly the methods `add` and `set`.
-
-    HotbarManager.add(player, hotbar);
+```java
+HotbarManager.add(player, hotbar);
+```
 
 Note: the HotbarManager can have multiple hotbars used togheter (if multiple Hotbars are added from the same or even from multiple plugins). This is why there's a distinction between `add` and `set`. In particular `add` "appends" the passed Hotbar to the player while `set` overrides any previously set Hotbar with the one passed as argument. So **never use `HotbarManager.set`** unless you know what you're doing
 
@@ -71,39 +74,41 @@ The overridable methods are: onOpen, onClose, render and needsUpdate. onOpen and
 There are other methods you could call like the clear() method that clears the buffer (consequentially) reprints the Gui on the next player print.
 
 Example:
-
-    class RainbowGui extends BaseGui {
-        @Override
-        public void onClick(InventoryClickEvent event) {
-            //This should process the click
-            if(event.getCurrentItem().getType() != Material.AIR)
-                event.getWhoClicked().sendMessage("Clicked: " + DyeColor.getByWoolData(event.getCurrentItem().getData().getData()));
-        }
-
-        @Override
-        protected Inventory render() {
-            DyeColor[] colors = DyeColor.values();
-            Inventory inv = Bukkit.createInventory(null, GuiSize.min(colors.length));
-            for(int i = 0; i < colors.length; i++)
-                inv.setItem(i, wool(colors[i], colors[i].name().toLowerCase()));
-            return inv;
-        }
+```java
+class RainbowGui extends BaseGui {
+    @Override
+    public void onClick(InventoryClickEvent event) {
+        //This should process the click
+        if(event.getCurrentItem().getType() != Material.AIR)
+            event.getWhoClicked().sendMessage("Clicked: " + DyeColor.getByWoolData(event.getCurrentItem().getData().getData()));
     }
+
+    @Override
+    protected Inventory render() {
+        DyeColor[] colors = DyeColor.values();
+        Inventory inv = Bukkit.createInventory(null, GuiSize.min(colors.length));
+        for(int i = 0; i < colors.length; i++)
+            inv.setItem(i, wool(colors[i], colors[i].name().toLowerCase()));
+        return inv;
+    }
+}
+```
 
 Note: the inventory returned can even be a non-chest inventory:
+```java
+class DispenserGui extends BaseGui {
+    @Override
+    public void onClick(InventoryClickEvent event) {}
 
-    class DispenserGui extends BaseGui {
-        @Override
-        public void onClick(InventoryClickEvent event) {}
-
-        @Override
-        protected Inventory render() {
-            Inventory inv = Bukkit.createInventory(null, InventoryType.DISPENSER);
-            for(int i = 0; i < 9; i++)
-                inv.setItem(i, new ItemStack(Material.DIAMOND, 64));
-            return inv;
-        }
+    @Override
+    protected Inventory render() {
+        Inventory inv = Bukkit.createInventory(null, InventoryType.DISPENSER);
+        for(int i = 0; i < 9; i++)
+            inv.setItem(i, new ItemStack(Material.DIAMOND, 64));
+        return inv;
     }
+}
+```
 
 #### Gui operations
 Once you have your beautiful Gui instance you want to open it to someone.
@@ -120,11 +125,12 @@ Note: by default the open method does not clear the stack.
 
 #### FolderGUI
 An already implemented Gui is the FolderGui. This provides a Gui that contains a list of Items and Links (like an hotbar) that players can click. It's better to explain with an example:
-
-    gui = new FolderGui("Tools")//Gui title
-            .addLink(GuiAction.close().and(Link.consoleCommand("kick <player>")), wool(DyeColor.YELLOW, "Kick"))
-            .addLink(close().and(Link.consoleCommand("say <player> is STUPID!")), wool(DyeColor.GREEN, "Poke"))
-            .addLink(change(new RainbowGui()), wool(DyeColor.LIGHT_BLUE, "Rainbow :)")), //Example of the stack-like Gui system
+```java
+gui = new FolderGui("Tools")//Gui title
+    .addLink(GuiAction.close().and(Link.consoleCommand("kick <player>")), wool(DyeColor.YELLOW, "Kick"))
+    .addLink(close().and(Link.consoleCommand("say <player> is STUPID!")), wool(DyeColor.GREEN, "Poke"))
+    .addLink(change(new RainbowGui()), wool(DyeColor.LIGHT_BLUE, "Rainbow :)")), //Example of the stack-like Gui system
+```
 
 So, method explanation:
 * `addLink`: adds to the FolderGui a link with the respective ItemStack
@@ -145,11 +151,66 @@ The ConfrimGui is an already implemented Gui that asks the user for confirmation
 * `descriptionItem` item printed on top of the gui that the user can hover on to see the confirmation details (defailt: null)
 
 Example:
+```java
+new ConfirmGui()
+    .title("Sure to ban?")
+    .descriptionItem(wool(DyeColor.RED, "Ban")) //Optional, but suggesed
+    .onConfirm(Link.consoleCommand("ban <player>"))
+```
 
-    new ConfirmGui()
-        .title("Sure to ban?")
-        .descriptionItem(wool(DyeColor.RED, "Ban")) //Optional, but suggesed
-        .onConfirm(Link.consoleCommand("ban <player>"))
+#### Anvils
+Anvils are also supported (using spigot-anvil-gui), to create them you only need to use the `AnvilInputGui` class.
+There are sme parameters that you can change in the gui, those are:
+* message: the message initially displayed as the item's name
+* listener: the listener of that input, it takes two inputs (player and message) and has one output that is the error message (null or "" if no error is found)
+The listener can be astracted using filters from `InputFilter`, the filters are `InputFilters.plain(BiConsumer<Player, String>)` if any answer is ok and InputFilters.filter<Type>(BiConsumer<Player, <type>>)` for any other filter.
+let's see a simple example:
+
+```java
+new AnvilInputGui()
+    .message("Put your age")
+    .listener(InputFilters.filterInt((player, age) -> {
+        GuiManager.close(player);
+        player.sendMessage(age >= 18 ? "You can watch this" : "Go away!");
+    }))
+```
+NOTE: Remember to put the GuiManager.close or the anvil won't close
+
+More examples can be found in the [example file](https://github.com/upperlevel/spigot-gui-api/blob/master/src/test/java/xyz/upperlevel/spigot/gui/example/Main.java)
+
+#### Books
+This API includes tools to create interactive books (using spigot-book-api) while not providing any higher-level Helper for the utils, books are supported.
+
+NOTE: **Books are NOT Guis**
+
+Thats because of some protocol limitations (server doesn't know when a book is closed).
+So there isn't any BookGui but there's the original `BookUtil` class. When a book is opened to a player all the player's history (Gui stack) is cleared.
+
+Here's a brief BookUtil's example:
+```java
+new BookUtil.PageBuilder()
+    .add(
+        BookUtil.TextBuilder.of("Here's the drug")
+            .color(ChatColor.DARK_GREEN)
+            .style(ChatColor.BOLD)
+            .onHover(BookUtil.HoverAction.showText("Take the drugs!"))
+            .onClick(BookUtil.ClickAction.openUrl("https://www.google.it/search?q=drugs"))
+            .build()
+    )
+    .newLine()
+    .add("Now run! the ")
+    .add(
+        BookUtil.TextBuilder.of("POLICE")
+            .color(ChatColor.BLUE)
+            .onHover(BookUtil.HoverAction.showText("RUUUN"))
+            .onClick(BookUtil.ClickAction.runCommand("The police caught me :("))
+            .build()
+    )
+    .add(" is following us")
+    .build()
+```
+If you want a more in-depth explanation you can visit the [BookApi's wiki](https://github.com/upperlevel/spigot-book-api/wiki), if you want more examples you can use both the [BookApi's examples](https://github.com/upperlevel/spigot-book-api/blob/master/src/test/java/xyz/upperlevel/spigot/book/example/Main.java) or the [GuiApi's examples](https://github.com/upperlevel/spigot-gui-api/blob/master/src/test/java/xyz/upperlevel/spigot/gui/example/Main.java)
+
 
 ## Error reporting
 ***
