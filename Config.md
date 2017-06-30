@@ -44,7 +44,7 @@ The click will specify what the item will do when a player clicks it
 The itemstacks in this plugin use a custom loading system different from the bukkit's default one, the only thing different from the bukkit loading system is the meta loading, that will be explained in detail.
 
 The general itemstack configuration has those fields:
-- material (required)
+- type (required)
 - data (placeholder)
 - amount (placeholder)
 - lore (placeholder)
@@ -90,7 +90,7 @@ patterns:
   
   Example: `color: 0;122;255` will paint the armor ![#007aff](https://placehold.it/15/007aff/000000?text=+)
 - Potion & Tipped arrows
-  - type ([possible values](https://hub.spigotmc.org/javadocs/spigot/org/bukkit/potion/PotionType.html))
+  - potion-type ([possible values](https://hub.spigotmc.org/javadocs/spigot/org/bukkit/potion/PotionType.html))
   - color (placeholder, R;G;B)
   - effects:
     - effect (id of the effect, explained [here](http://minecraft.gamepedia.com/Status_effect))
@@ -100,7 +100,7 @@ patterns:
     - has-particles (bool)
   Example:
 ```yaml
-type: night vision
+potion-type: night vision
 color: 90;41;113
 effects:
 - effect: 3 
@@ -110,9 +110,9 @@ effects:
   has-particles: false
 ```
 - SpawnEgg
-  - type ([possible values](https://hub.spigotmc.org/javadocs/spigot/org/bukkit/entity/EntityType.html))
+  - egg-type ([possible values](https://hub.spigotmc.org/javadocs/spigot/org/bukkit/entity/EntityType.html))
 - Enchanted book
-  - stored-enchants (name:level, as normal enchantments)
+  - stored-enchantments (name:level, as normal enchantments)
 - Firework Charge
   - effect
     - type ([possible values](https://hub.spigotmc.org/javadocs/spigot/org/bukkit/FireworkEffect.Type.html))
@@ -157,7 +157,7 @@ power: 120
 Here's an item example:
 ```yaml
 item: 
-  material: banner
+  type: banner
   name: test banner
   lore:
   - 'some'
@@ -252,8 +252,10 @@ If these actions are runned without the Vault plugin they will display an error 
 - broadcast: Broadcasts a message to all the players
   - message: the message to broadcast
   - permission: filters the player based on permission (default: None)
+  - raw: if true the message will be parsed as json
 - message: Sends a message to the player
   - message: the message to be sent
+  - raw: if true the message will be parsed as json
 - play-sound: Plays a sound to the player
   - sound: the id of the sound to play
   - volume: the volume of the sound (default: 1.0)
