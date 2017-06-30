@@ -270,6 +270,9 @@ If these actions are runned without the Vault plugin they will display an error 
   - script: uses the result of the script as a check (default: None)
   - actions: list of actions to execute on success (default: None)
   - fail: list of actions to execute on failure (default: None)
+- command: executes a command
+  - command: command to execute (placeholder)
+  - executor: command executor (player | console) (default: player)
 
 ## Placeholders
 ***
